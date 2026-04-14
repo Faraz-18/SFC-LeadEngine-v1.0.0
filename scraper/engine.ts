@@ -105,10 +105,21 @@ export class ScraperEngine {
         '--disable-setuid-sandbox',
         '--disable-blink-features=AutomationControlled',
         '--disable-infobars',
-        '--disable-dev-shm-usage',
+        '--disable-dev-shm-usage',  // Use /tmp instead of /dev/shm (saves ~100MB on 1GB servers)
         '--no-first-run',
         '--disable-gpu',
-        '--window-size=1366,768',
+        '--no-zygote',              // Skip zygote process, saves ~50MB
+        '--single-process',         // Single process mode, saves ~150MB (less stable but OK for headless)
+        '--disable-extensions',
+        '--disable-background-networking',
+        '--disable-default-apps',
+        '--disable-sync',
+        '--disable-translate',
+        '--hide-scrollbars',
+        '--metrics-recording-only',
+        '--mute-audio',
+        '--no-default-browser-check',
+        '--window-size=1280,720',
       ],
     });
   }
