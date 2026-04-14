@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Snyk__snyk_code_scan",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(python3 -c ':*)",
+      "Bash(node:*)",
+      "Bash(netstat -ano)",
+      "Bash(npx next:*)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(cmd /c \"for /f \\\\\"tokens=5\\\\\" %a in \\('netstat -aon ^| findstr :3000'\\) do taskkill /F /PID %a\")",
+      "Bash(powershell:*)",
+      "Bash(curl -s http://localhost:3001)"
+    ]
+  }
+}

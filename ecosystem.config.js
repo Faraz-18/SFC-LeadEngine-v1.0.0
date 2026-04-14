@@ -1,0 +1,42 @@
+module.exports = {
+  apps: [
+    {
+      name: 'sfc-leadengine-web',
+      script: 'node_modules/.bin/next',
+      args: 'start',
+      cwd: '/home/ubuntu/sfc-leadengine',
+      instances: 1,
+      autorestart: true,
+      watch: false,
+      max_memory_restart: '1G',
+      env: {
+        NODE_ENV: 'production',
+        PORT: 3000,
+      },
+      error_file: '/home/ubuntu/sfc-leadengine/logs/web-error.log',
+      out_file: '/home/ubuntu/sfc-leadengine/logs/web-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      restart_delay: 5000,
+      max_restarts: 10,
+    },
+    {
+      name: 'sfc-leadengine-scraper',
+      script: 'node_modules/.bin/tsx',
+      args: 'scraper/cron.ts',
+      cwd: '/home/ubuntu/sfc-leadengine',
+      instances: 1,
+      autorestart: true,
+      watch: false,
+      max_memory_restart: '1G',
+      env: {
+        NODE_ENV: 'production',
+      },
+      error_file: '/home/ubuntu/sfc-leadengine/logs/scraper-error.log',
+      out_file: '/home/ubuntu/sfc-leadengine/logs/scraper-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      restart_delay: 10000,
+      max_restarts: 50,
+      min_uptime: '30s',
+    },
+  ],
+};

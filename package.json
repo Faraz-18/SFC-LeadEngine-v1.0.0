@@ -1,0 +1,46 @@
+{
+  "name": "sfc-leadengine",
+  "version": "1.0.0",
+  "description": "SFC LeadEngine - Global B2B Lead Generation Platform by SyedFarazCorp",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "scraper": "tsx scraper/cron.ts",
+    "scraper:dev": "tsx watch scraper/cron.ts"
+  },
+  "dependencies": {
+    "next": "14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "@supabase/supabase-js": "^2.45.2",
+    "playwright": "^1.46.1",
+    "playwright-extra": "^4.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "cheerio": "^1.0.0",
+    "node-cron": "^3.0.3",
+    "exceljs": "^4.4.0",
+    "recharts": "^2.12.7",
+    "lucide-react": "^0.414.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.4.0",
+    "user-agents": "^1.1.318",
+    "@tanstack/react-table": "^8.20.5",
+    "axios": "^1.7.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "@types/node": "^20.14.14",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/node-cron": "^3.0.11",
+    "tailwindcss": "^3.4.7",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.40",
+    "tsx": "^4.16.5",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "14.2.5"
+  }
+}
