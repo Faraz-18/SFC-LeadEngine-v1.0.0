@@ -25,6 +25,10 @@ export interface Lead {
   address: string | null;
   verified: boolean;
   source: string | null;
+  sources: string[] | null;
+  confidence_score: number;
+  email_verified: boolean;
+  owner_name: string | null;
   raw_data: Record<string, unknown> | null;
   scraped_at: string;
   created_at: string;
@@ -51,7 +55,27 @@ export interface ScrapedLead {
   founded_year?: string;
   address?: string;
   source?: string;
+  sources?: string[];
+  confidence_score?: number;
+  email_verified?: boolean;
+  owner_name?: string;
   raw_data?: Record<string, unknown>;
+}
+
+export interface EmailPattern {
+  domain: string;
+  pattern_index: number;
+  sample_email: string;
+  confidence: number;
+}
+
+export interface EnrichedContact {
+  name: string;
+  title: string;
+  email?: string;
+  linkedin_url?: string;
+  source: string;
+  confidence: number;
 }
 
 export interface ScrapeJob {

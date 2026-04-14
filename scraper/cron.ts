@@ -6,7 +6,10 @@ import { createClient } from '@supabase/supabase-js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { ScraperEngine } from './engine';
+import { runEnrichmentCycle } from './enricher';
 import { COUNTRIES_WITH_CITIES, INDUSTRIES, SCRAPER_SOURCES } from './targets';
+import { scrapeAllJobBoards } from './modules/job-boards';
+import { scrapeAllRegistries } from './modules/registries';
 import type { ScrapeJob } from '../types/index';
 
 // ─── DOTENV LOAD ─────────────────────────────────────────────
@@ -172,19 +175,81 @@ export async function triggerScrape(country: string, city: string, industry: str
   }
 }
 
+// ─── JOB BOARD + REGISTRY CYCLE ─────────────────────────────
+async function runJobBoardCycle(): Promise<void> {
+  log('=== Job board cycle starting ===');
+  const db = getDB();
+
+  const sampleTargets = [
+    { industry: 'Technology', city: 'San Francisco', country: 'United States' },
+    { industry: 'Finance', city: 'New York', country: 'United States' },
+    { industry: 'Healthcare', city: 'London', country: 'United Kingdom' },
+    { industry: 'Marketing', city: 'Dubai', country: 'UAE' },
+    { industry: 'Real Estate', city: 'Sydney', country: 'Australia' },
+  ];
+
+  for (const target of sampleTargets) {
+    try {
+      const leads = await scrapeAllJobBoards(target.industry, target.city, target.country);
+      log(`Job boards: ${leads.length} leads for ${target.industry}/${target.city}`);
+
+      if (leads.length > 0) {
+        await db.from('leads').upsert(
+          leads.map((l) => ({
+            ...l,
+            scraped_at: new Date().toISOString(),
+            confidence_score: 30,
+            sources: [l.source ?? 'job_boards'],
+          })),
+          { onConflict: 'email', ignoreDuplicates: true }
+        );
+      }
+    } catch (err) {
+      log(`Job board cycle error: ${err}`);
+    }
+  }
+  log('=== Job board cycle complete ===');
+}
+
 // ─── SCHEDULER ───────────────────────────────────────────────
 const CRON_INTERVAL = process.env.SCRAPER_CRON_INTERVAL ?? '0 */4 * * *';
+const ENRICH_INTERVAL = process.env.ENRICHER_CRON_INTERVAL ?? '0 */2 * * *';
+const JOB_BOARD_INTERVAL = process.env.JOB_BOARD_CRON_INTERVAL ?? '0 */6 * * *';
 
-log('SFC LeadEngine Scraper starting...');
-log(`Cron schedule: ${CRON_INTERVAL}`);
+log('SFC LeadEngine starting (Discovery + Enrichment + Job Boards)...');
+log(`Discovery cron: ${CRON_INTERVAL}`);
+log(`Enrichment cron: ${ENRICH_INTERVAL}`);
+log(`Job board cron: ${JOB_BOARD_INTERVAL}`);
 
-// Run immediately on start
-runScraperCycle().catch((err) => log(`Startup cycle error: ${err}`));
+// Run discovery immediately on start
+runScraperCycle().catch((err) => log(`Startup discovery error: ${err}`));
 
-// Schedule recurring runs
+// Run enrichment 2 min after start (let discovery populate some data first)
+setTimeout(() => {
+  runEnrichmentCycle(20).catch((err) => log(`Startup enrichment error: ${err}`));
+}, 2 * 60 * 1000);
+
+// Run job boards 5 min after start
+setTimeout(() => {
+  runJobBoardCycle().catch((err) => log(`Startup job board error: ${err}`));
+}, 5 * 60 * 1000);
+
+// Schedule discovery every 4 hours
 cron.schedule(CRON_INTERVAL, () => {
-  log('Cron triggered — starting new cycle.');
-  runScraperCycle().catch((err) => log(`Scheduled cycle error: ${err}`));
+  log('Discovery cron triggered.');
+  runScraperCycle().catch((err) => log(`Discovery cron error: ${err}`));
+});
+
+// Schedule enrichment every 2 hours
+cron.schedule(ENRICH_INTERVAL, () => {
+  log('Enrichment cron triggered.');
+  runEnrichmentCycle(30).catch((err) => log(`Enrichment cron error: ${err}`));
+});
+
+// Schedule job boards every 6 hours
+cron.schedule(JOB_BOARD_INTERVAL, () => {
+  log('Job board cron triggered.');
+  runJobBoardCycle().catch((err) => log(`Job board cron error: ${err}`));
 });
 
 // Keep process alive
