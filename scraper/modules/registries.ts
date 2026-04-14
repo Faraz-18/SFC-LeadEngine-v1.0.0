@@ -111,11 +111,11 @@ export async function scrapeCompaniesHouseDirectors(
     const url = `https://api.company-information.service.gov.uk/company/${companyNumber}/officers`;
     const { data } = await axios.get(url, { headers, timeout: 10000 });
 
-    const items: Array<{
+    const items = ((data as { items?: unknown[] })?.items ?? []) as Array<{
       name?: string;
       officer_role?: string;
       resigned_on?: string;
-    }> = (data as { items?: unknown[] })?.items ?? [];
+    }>;
 
     for (const item of items) {
       if (item.name && !item.resigned_on) {
@@ -146,8 +146,9 @@ export async function scrapeOpenCorporatesDirectors(
     const url = `https://api.opencorporates.com/v0.4/companies/search?q=${q}&jurisdiction_code=${jurisdictionCode}&per_page=5`;
     const { data } = await axios.get(url, { timeout: 10000 });
 
-    const companies: Array<{ company?: { company_number?: string; jurisdiction_code?: string } }> =
-      (data as { results?: { companies?: unknown[] } })?.results?.companies ?? [];
+    const companies = ((data as { results?: { companies?: unknown[] } })?.results?.companies ?? []) as Array<{
+      company?: { company_number?: string; jurisdiction_code?: string };
+    }>;
 
     for (const item of companies.slice(0, 2)) {
       const c = item.company;
@@ -158,8 +159,9 @@ export async function scrapeOpenCorporatesDirectors(
       try {
         const officerUrl = `https://api.opencorporates.com/v0.4/companies/${c.jurisdiction_code}/${c.company_number}/officers`;
         const { data: officerData } = await axios.get(officerUrl, { timeout: 10000 });
-        const officers: Array<{ name?: string; position?: string; end_date?: string }> =
-          (officerData as { results?: { officers?: unknown[] } })?.results?.officers ?? [];
+        const officers = ((officerData as { results?: { officers?: unknown[] } })?.results?.officers ?? []) as Array<{
+          name?: string; position?: string; end_date?: string;
+        }>;
 
         for (const o of officers) {
           if (o.name && !o.end_date) {
@@ -331,13 +333,9 @@ export async function scrapeCaliforniaRegistry(
       timeout: 15000,
     });
 
-    const records: Array<{
-      BUSNAM?: string;
-      STS?: string;
-      FXAGNT?: string;
-      ADRSTR?: string;
-      ADRCTY?: string;
-    }> = (data as { hits?: unknown[] })?.hits ?? [];
+    const records = ((data as { hits?: unknown[] })?.hits ?? []) as Array<{
+      BUSNAM?: string; STS?: string; FXAGNT?: string; ADRSTR?: string; ADRCTY?: string;
+    }>;
 
     for (const r of records) {
       if (r.BUSNAM) {
