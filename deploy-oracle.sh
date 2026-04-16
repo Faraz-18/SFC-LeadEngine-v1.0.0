@@ -1,9 +1,10 @@
 #!/bin/bash
 # Oracle Cloud — Scraper Only Deploy
+# VM: VM.Standard3.Flex | 16GB RAM | Mumbai AP-MUMBAI-1-AD-1
 # Frontend is on Vercel. This machine ONLY runs the scraper.
 set -e
 
-echo "=== SFC LeadEngine — Oracle Scraper Deploy ==="
+echo "=== SFC LeadEngine — Oracle Scraper Deploy (16GB VM) ==="
 
 # 1. System
 sudo apt-get update -y && sudo apt-get upgrade -y
@@ -27,13 +28,8 @@ sudo apt-get install -y \
 git clone https://github.com/Faraz-18/SFC-LeadEngine-v1.0.0.git /home/ubuntu/sfc-leadengine
 cd /home/ubuntu/sfc-leadengine
 
-# 6. Add swap (critical for 1GB RAM)
-sudo fallocate -l 2G /swapfile
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-echo "Swap enabled: $(free -h | grep Swap)"
+# 6. Make logs directory
+mkdir -p /home/ubuntu/sfc-leadengine/logs
 
 # 7. Install packages
 npm install
@@ -46,12 +42,19 @@ cat > .env.local << 'ENVEOF'
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
-SCRAPER_DELAY_MIN=2000
-SCRAPER_DELAY_MAX=5000
-SCRAPER_BATCH_SIZE=100
-SCRAPER_CRON_INTERVAL=0 */4 * * *
+SCRAPER_DELAY_MIN=1000
+SCRAPER_DELAY_MAX=3000
+SCRAPER_BATCH_SIZE=200
+SCRAPER_CRON_INTERVAL=0 */2 * * *
 ENVEOF
 
 echo ""
-echo "IMPORTANT: Edit /home/ubuntu/sfc-leadengine/.env.local with your Supabase keys!"
-echo "Then run: pm2 start ecosystem.scraper.js && pm2 save && pm2 startup"
+echo "==================================================="
+echo "IMPORTANT: Edit .env.local with your Supabase keys:"
+echo "  nano /home/ubuntu/sfc-leadengine/.env.local"
+echo ""
+echo "Then start the scraper:"
+echo "  pm2 start ecosystem.scraper.js"
+echo "  pm2 save"
+echo "  pm2 startup  (run the command it prints)"
+echo "==================================================="
