@@ -24,7 +24,7 @@ sudo apt-get install -y \
   libgtk-3-0 libx11-xcb1 libxss1 fonts-liberation
 
 # 5. Clone repo
-git clone https://github.com/YOUR_USERNAME/sfc-leadengine.git /home/ubuntu/sfc-leadengine
+git clone https://github.com/Faraz-18/SFC-LeadEngine-v1.0.0.git /home/ubuntu/sfc-leadengine
 cd /home/ubuntu/sfc-leadengine
 
 # 6. Add swap (critical for 1GB RAM)
